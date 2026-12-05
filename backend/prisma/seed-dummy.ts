@@ -204,11 +204,9 @@ async function main() {
     throw new Error("SEED_ADMIN_USERNAME is required.");
   }
 
-  const admin = await prisma.user.findUnique({
-    where: {
-      username: adminUsername,
-    },
-  });
+  const admin = await prisma.orm.public.User
+    .where({ username: adminUsername })
+    .first();
 
   if (!admin) {
     throw new Error(
@@ -223,12 +221,13 @@ async function main() {
   const targetIds = new Map<string, string>();
 
   for (const target of targets) {
-    const result = await prisma.monitoringTarget.upsert({
-      where: {
-        id: target.id,
-      },
-      update: {},
-      create: {
+    const existingTarget = await prisma.orm.public.MonitoringTarget.first({
+      id: target.id,
+    });
+
+    const result =
+      existingTarget ??
+      (await prisma.orm.public.MonitoringTarget.create({
         id: target.id,
         name: target.name,
         address: target.address,
@@ -238,8 +237,7 @@ async function main() {
         timeoutSeconds: target.timeoutSeconds,
         isActive: target.isActive,
         createdBy: admin.id,
-      },
-    });
+      }));
 
     targetIds.set(target.key, result.id);
   }
@@ -264,12 +262,13 @@ async function main() {
 
     const firstSeenAt = daysAgo(incident.daysAgo);
 
-    const result = await prisma.incident.upsert({
-      where: {
-        fingerprint,
-      },
-      update: {},
-      create: {
+    const existingIncident = await prisma.orm.public.Incident
+      .where({ fingerprint })
+      .first();
+
+    const result =
+      existingIncident ??
+      (await prisma.orm.public.Incident.create({
         id: seedUuid(101 + i),
         targetId,
         title: incident.title,
@@ -285,8 +284,7 @@ async function main() {
             ? daysAgo(Math.max(0, incident.daysAgo - 1))
             : null,
         detectionCount: incident.detectionCount,
-      },
-    });
+      }));
 
     incidentIds.set(incident.key, result.id);
   }
@@ -334,12 +332,12 @@ async function main() {
       const resultNumber =
         targetIndex * 6 + sample;
 
-      await prisma.detectionResult.upsert({
-        where: {
-          id: seedUuid(201 + resultNumber),
-        },
-        update: {},
-        create: {
+      const existingResult = await prisma.orm.public.DetectionResult.first({
+        id: seedUuid(201 + resultNumber),
+      });
+
+      if (!existingResult) {
+        await prisma.orm.public.DetectionResult.create({
           id: seedUuid(201 + resultNumber),
           targetId,
           incidentId,
@@ -368,8 +366,8 @@ async function main() {
           },
           windowStart,
           windowEnd,
-        },
-      });
+        });
+      }
 
       detectionCount++;
     }
@@ -392,12 +390,12 @@ async function main() {
     }
 
     // Event pertama: catatan awal.
-    await prisma.incidentEvent.upsert({
-      where: {
-        id: seedUuid(301 + i * 2),
-      },
-      update: {},
-      create: {
+    const existingFirstEvent = await prisma.orm.public.IncidentEvent.first({
+      id: seedUuid(301 + i * 2),
+    });
+
+    if (!existingFirstEvent) {
+      await prisma.orm.public.IncidentEvent.create({
         id: seedUuid(301 + i * 2),
         incidentId,
         actorId: admin.id,
@@ -406,16 +404,16 @@ async function main() {
         createdAt: daysAgo(
           Math.max(0, incident.daysAgo - 0.5)
         ),
-      },
-    });
+      });
+    }
 
     // Event kedua: perubahan status.
-    await prisma.incidentEvent.upsert({
-      where: {
-        id: seedUuid(302 + i * 2),
-      },
-      update: {},
-      create: {
+    const existingSecondEvent = await prisma.orm.public.IncidentEvent.first({
+      id: seedUuid(302 + i * 2),
+    });
+
+    if (!existingSecondEvent) {
+      await prisma.orm.public.IncidentEvent.create({
         id: seedUuid(302 + i * 2),
         incidentId,
         actorId: admin.id,
@@ -429,8 +427,8 @@ async function main() {
         createdAt: daysAgo(
           Math.max(0, incident.daysAgo - 0.25)
         ),
-      },
-    });
+      });
+    }
 
     eventCount += 2;
   }
@@ -456,6 +454,6 @@ main()
     process.exitCode = 1;
   })
   .finally(async () => {
-    await prisma.$disconnect();
+    await prisma.close();
   });
 

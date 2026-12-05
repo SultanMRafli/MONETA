@@ -1,13 +1,15 @@
 import argon2 from "argon2";
 
-import { env } from "../../config/env.js";
+import service from "../../service.mjs";
 import { AppError } from "../../shared/errors/app-error.js";
 import { authRepository } from "./auth.repository.js";
 import { LoginInput } from "./auth.schema.js";
 import { jwtVerify, SignJWT } from "jose";
 import { AUTH_TOKEN_TTL_SECONDS } from "./auth.constants.js";
 
-const jwtSecret = new TextEncoder().encode(env.JWT_SECRET);
+const jwtSecretKey = new TextEncoder().encode(
+  service.input().jwtSecret.expose(),
+);
 
 export const authService = {
   async login(input: LoginInput) {
@@ -35,7 +37,7 @@ export const authService = {
       .setSubject(user.id)
       .setIssuedAt()
       .setExpirationTime(`${AUTH_TOKEN_TTL_SECONDS}s`)
-      .sign(jwtSecret);
+      .sign(jwtSecretKey);
 
     return {
       token,
@@ -48,7 +50,7 @@ export const authService = {
 
   async verifyAccessToken(token: string) {
     try {
-      const { payload } = await jwtVerify(token, jwtSecret, {
+      const { payload } = await jwtVerify(token, jwtSecretKey, {
         algorithms: ["HS256"],
       });
 

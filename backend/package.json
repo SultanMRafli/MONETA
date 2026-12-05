@@ -4,18 +4,11 @@
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && mkdir -p dist/prisma && cp src/prisma/contract.json dist/prisma/contract.json",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "db:format": "prisma format --config prisma7.config.ts",
-    "db:validate": "prisma validate --config prisma7.config.ts",
-    "db:generate": "prisma generate --config prisma7.config.ts",
-    "db:migrate:dev": "prisma migrate dev --config prisma7.config.ts",
-    "db:migrate:deploy": "prisma migrate deploy --config prisma7.config.ts",
-    "db:migrate:status": "prisma migrate status --config prisma7.config.ts",
-    "db:studio": "prisma studio --config prisma7.config.ts",
-    "db:seed": "prisma db seed --config prisma7.config.ts"
+    "test": "vitest run --passWithNoTests",
+    "db:seed": "tsx prisma/seed.ts"
   },
   "keywords": [],
   "author": "",
@@ -23,18 +16,22 @@
   "description": "",
   "type": "module",
   "overrides": {
-    "@prisma/config": {
-      "effect": "3.22.1"
-    }
+    "effect": "4.1.4",
+    "@effect/platform-bun": "4.1.4",
+    "@effect/platform-node": "4.1.4",
+    "@effect/platform-node-shared": "4.1.4"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^9.1.0",
-    "@prisma/adapter-pg": "^7.10.1",
-    "@prisma/client": "^7.10.1",
+    "@prisma/composer": "0.40.0",
+    "@prisma/composer-prisma-cloud": "0.40.0",
+    "@prisma/orm-postgres": "8.0.0-rc.25",
     "argon2": "^0.45.2",
+    "arktype": "^2.2.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
+    "effect": "4.1.4",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
     "helmet": "^8.3.0",
@@ -55,17 +52,15 @@
     "@types/swagger-ui-express": "^4.1.8",
     "eslint": "^10.15.0",
     "prettier": "^3.10.1",
-    "prisma": "^7.10.1",
+    "prisma": "8.0.0-rc.35",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.1"
   },
   "allowScripts": {
-    "@prisma/engines@7.10.1": true,
     "argon2@0.45.2": true,
     "esbuild@0.28.2": true,
-    "prisma@7.10.1": true,
     "@scarf/scarf@1.4.0": true
   }
 }

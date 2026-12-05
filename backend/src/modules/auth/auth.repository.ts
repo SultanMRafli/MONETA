@@ -1,30 +1,18 @@
-import { prisma } from "../../config/prisma.js";
+import service from "../../service.mjs";
+
+const { db } = service.load();
 
 export const authRepository = {
   findByUsername(username: string) {
-    return prisma.user.findUnique({
-      where: {
-        username,
-      },
-      // password hash hanya diperlukan ketika login
-      select: {
-        id: true,
-        username: true,
-        passwordHash: true,
-      },
-    });
+    return db.client.orm.public.User
+      .select("id", "username", "passwordHash")
+      .where({ username })
+      .first();
   },
 
   findById(id: string) {
-    return prisma.user.findUnique({
-      where: {
-        id,
-      },
-      select: {
-        id: true,
-        username: true,
-        createdAt: true,
-      },
-    });
+    return db.client.orm.public.User
+      .select("id", "username", "createdAt")
+      .first({ id });
   },
 };
