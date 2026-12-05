@@ -15,10 +15,9 @@ export default appRoot("moneta", ({ provision }) => {
   );
 
   const jwtSecret = provision(variable.secret({ name: "JWT_SECRET" })); // Signs the API's JWT auth tokens.
-  const aiServiceUrl = provision(variable({ name: "AI_SERVICE_URL" })); // Base URL of the AI anomaly-detection service.
 
   provision(monetaService, {
     deps: { db: database },
-    input: { jwtSecret, aiServiceUrl },
+    input: { jwtSecret },
   });
 });

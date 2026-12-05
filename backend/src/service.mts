@@ -1,6 +1,6 @@
 import { type } from "arktype";
 import nodeBuild from "@prisma/composer/node";
-import { field, secretString } from "@prisma/composer/arktype";
+import { secretString } from "@prisma/composer/arktype";
 import { compute } from "@prisma/composer-prisma-cloud";
 import { dataContract, postgres } from "@prisma/composer-prisma-cloud/orm";
 import type { Contract } from "./prisma/contract.js";
@@ -13,7 +13,6 @@ export default compute({
   deps: { db: postgres(contract) },
   input: type({
     jwtSecret: secretString(),
-    aiServiceUrl: field(type("string")),
   }),
   build: nodeBuild({
     module: import.meta.url,
