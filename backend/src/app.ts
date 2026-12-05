@@ -3,7 +3,7 @@ import helmet from "helmet";
 import cors from "cors";
 import { pinoHttp } from "pino-http";
 import { env } from "./config/env.js";
-import { prisma } from "./config/prisma.js";
+import service from "./service.mjs";
 import cookieParser from "cookie-parser";
 
 import authRoutes from "./modules/auth/auth.routes.js";
@@ -11,6 +11,8 @@ import { errorHandler } from "./middlewares/error-handler.js";
 
 import swaggerUi from "swagger-ui-express";
 import { openApiDocument } from "./docs/openapi.js";
+
+const { db } = service.load();
 
 const app = express();
 
@@ -36,7 +38,7 @@ app.use(cookieParser());
 app.use(pinoHttp());
 
 app.get("/api/health", async (_req, res) => {
-  await prisma.$queryRaw`SELECT 1`;
+  await db.client.execute(db.client.raw.sql`SELECT 1`.affectedCount().build());
 
   return res.status(200).json({
     success: true,

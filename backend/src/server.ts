@@ -1,8 +1,10 @@
 import { app } from "./app.js";
-import { env } from "./config/env.js";
+import service from "./service.mjs";
 
-const server = app.listen(env.PORT, "0.0.0.0", () => {
-  console.info(`MONETA api running on port ${env.PORT}`);
+const port = service.port();
+
+const server = app.listen(port, "0.0.0.0", () => {
+  console.info(`MONETA api running on port ${port}`);
 });
 
 process.on("SIGTERM", () => {
