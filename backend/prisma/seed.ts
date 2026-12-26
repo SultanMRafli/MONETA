@@ -20,16 +20,18 @@ async function main() {
 
   // membuat admin juga belum tersedia
   // jika username sudah ada, data tidak akan ditimpa
-  const admin = await prisma.user.upsert({
-    where: {
-      username,
-    },
-    update: {},
-    create: {
+  const existing = await prisma.orm.public.User
+    .select("id", "username")
+    .where({ username })
+    .first();
+
+  const admin =
+    existing ??
+    (await prisma.orm.public.User.create({
       username,
       passwordHash,
-    },
-  });
+    }));
+
   console.log(`administrator account is ready: ${admin.username}`);
 }
 
@@ -40,5 +42,5 @@ main()
     process.exitCode = 1;
   })
   .finally(async () => {
-    await prisma.$disconnect();
+    await prisma.close();
   });
